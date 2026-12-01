@@ -50,6 +50,16 @@ public final class PermissionCatalog {
             "PROCUREMENT_FINANCE",
             "MANAGE_FINANCE",
             "MANAGE_GST",
+            /**
+             * Shop registry write for non-owner staff (shop-service ShopRegistryAuthorization).
+             * Owners and SUPER_ADMIN do not need this grant.
+             */
+            "MANAGE_SHOPS",
+            /**
+             * Clinic fee-override / clinic settings gates (order-service EncounterService).
+             * Catalogued so normalize() can assign it; not in employee defaults.
+             */
+            "MANAGE_CLINIC_SETTINGS",
             "BILL_VIEW",
             "BILL_CREATE",
             "BILL_EDIT",

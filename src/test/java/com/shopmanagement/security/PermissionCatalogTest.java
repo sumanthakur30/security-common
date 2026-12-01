@@ -35,4 +35,14 @@ class PermissionCatalogTest {
         assertTrue(PermissionCatalog.defaultsForRole("SHOP_EMPLOYEE").contains("MANAGE_ORDERS"));
         assertTrue(!PermissionCatalog.defaultsForRole("SHOP_EMPLOYEE").contains("MARKETPLACE_CONNECT"));
     }
+
+    @Test
+    void normalizeAcceptsManageShopsAndClinicSettings() {
+        List<String> perms = PermissionCatalog.normalize(List.of("MANAGE_SHOPS", "MANAGE_CLINIC_SETTINGS"));
+        assertEquals(List.of("MANAGE_SHOPS", "MANAGE_CLINIC_SETTINGS"), perms);
+        assertTrue(PermissionCatalog.ALL.contains("MANAGE_SHOPS"));
+        assertTrue(PermissionCatalog.ALL.contains("MANAGE_CLINIC_SETTINGS"));
+        assertTrue(!PermissionCatalog.defaultsForRole("SHOP_EMPLOYEE").contains("MANAGE_SHOPS"));
+        assertTrue(!PermissionCatalog.defaultsForRole("SHOP_EMPLOYEE").contains("MANAGE_CLINIC_SETTINGS"));
+    }
 }
