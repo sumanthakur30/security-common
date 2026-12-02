@@ -14,6 +14,16 @@ public class EntitlementGateProperties {
 
     private String internalApiKey = "";
 
+    private boolean cacheEnabled = true;
+
+    private long cacheTtlSeconds = 60;
+
+    private long cacheMaxSize = 2000;
+
+    private int connectTimeoutMs = 2000;
+
+    private int readTimeoutMs = 3000;
+
     public boolean isEnforce() {
         return enforce;
     }
@@ -36,5 +46,45 @@ public class EntitlementGateProperties {
 
     public void setInternalApiKey(String internalApiKey) {
         this.internalApiKey = internalApiKey == null ? "" : internalApiKey.trim();
+    }
+
+    public boolean isCacheEnabled() {
+        return cacheEnabled;
+    }
+
+    public void setCacheEnabled(boolean cacheEnabled) {
+        this.cacheEnabled = cacheEnabled;
+    }
+
+    public long getCacheTtlSeconds() {
+        return cacheTtlSeconds;
+    }
+
+    public void setCacheTtlSeconds(long cacheTtlSeconds) {
+        this.cacheTtlSeconds = cacheTtlSeconds;
+    }
+
+    public long getCacheMaxSize() {
+        return cacheMaxSize;
+    }
+
+    public void setCacheMaxSize(long cacheMaxSize) {
+        this.cacheMaxSize = cacheMaxSize;
+    }
+
+    public int getConnectTimeoutMs() {
+        return connectTimeoutMs;
+    }
+
+    public void setConnectTimeoutMs(int connectTimeoutMs) {
+        this.connectTimeoutMs = connectTimeoutMs;
+    }
+
+    public int getReadTimeoutMs() {
+        return readTimeoutMs;
+    }
+
+    public void setReadTimeoutMs(int readTimeoutMs) {
+        this.readTimeoutMs = readTimeoutMs;
     }
 }
