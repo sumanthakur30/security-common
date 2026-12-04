@@ -13,7 +13,7 @@ import java.util.Set;
  */
 public final class PermissionCatalog {
 
-    public static final List<String> ALL = List.of(
+    public static final List<String> SHOP_PERMISSIONS = List.of(
             "MANAGE_PRODUCTS",
             "MANAGE_ORDERS",
             "MANAGE_STOCKS",
@@ -77,7 +77,59 @@ public final class PermissionCatalog {
             "MARKETPLACE_PRICE_SYNC",
             "MARKETPLACE_SETTLEMENT_VIEW");
 
+    /** Strictly additive School / College ERP permissions; never emitted for non-School tenants by default. */
+    public static final List<String> SCHOOL_PERMISSIONS = List.of(
+            "MANAGE_INSTITUTION_SETTINGS",
+            "MANAGE_STUDENTS",
+            "MANAGE_ADMISSIONS",
+            "MANAGE_FEES",
+            "MANAGE_ATTENDANCE",
+            "MANAGE_EXAMS",
+            "MANAGE_ACADEMICS",
+            "MANAGE_STAFF_HR",
+            "MANAGE_COMMUNICATION",
+            "MANAGE_CAMPUS_MODULES",
+            "VIEW_REPORTS",
+            "APPROVE_WORKFLOWS",
+            "MANAGE_CUSTOM_FIELDS_FORMS",
+            "MARK_ATTENDANCE",
+            "ENTER_MARKS",
+            "PUBLISH_RESULTS",
+            "COLLECT_FEE",
+            "MANAGE_FEE_STRUCTURES",
+            "APPROVE_CONCESSION",
+            "MANAGE_PAYROLL",
+            "EXPORT_SENSITIVE_DATA");
+
+    public static final List<String> ALL = concatLists(SHOP_PERMISSIONS, SCHOOL_PERMISSIONS);
+
     private static final Set<String> ALL_SET = Set.copyOf(ALL);
+    private static final Set<String> SCHOOL_PERMISSION_SET = Set.copyOf(SCHOOL_PERMISSIONS);
+
+    private static final Set<String> SCHOOL_ROLES = Set.of(
+            "SCHOOL_ADMIN",
+            "ADMIN",
+            "PRINCIPAL",
+            "VICE_PRINCIPAL",
+            "RECEPTIONIST",
+            "RECEPTION",
+            "ACCOUNTANT",
+            "TEACHER",
+            "CLASS_TEACHER",
+            "LIBRARIAN",
+            "HOSTEL_WARDEN",
+            "TRANSPORT_MANAGER",
+            "PARENT",
+            "GUARDIAN",
+            "STUDENT");
+
+    private static final Set<String> SCHOOL_BUSINESS_TYPES = Set.of(
+            "SCHOOL",
+            "EDUCATION",
+            "ACADEMY",
+            "COLLEGE",
+            "UNIVERSITY",
+            "INSTITUTION");
 
     private static final List<String> EMPLOYEE_DEFAULTS = List.of(
             "MANAGE_ORDERS",
@@ -98,7 +150,76 @@ public final class PermissionCatalog {
             "MANAGE_FINANCE",
             "MANAGE_GST");
 
+    private static final List<String> SCHOOL_ADMIN_DEFAULTS = concatLists(
+            SCHOOL_PERMISSIONS,
+            List.of("MANAGE_STAFF", "MANAGE_FINANCE", "MANAGE_CUSTOMERS", "MANAGE_ORDERS"));
+
+    private static final List<String> SCHOOL_RECEPTIONIST_DEFAULTS = List.of(
+            "MANAGE_ADMISSIONS",
+            "MANAGE_STUDENTS",
+            "MANAGE_ATTENDANCE",
+            "MARK_ATTENDANCE",
+            "MANAGE_COMMUNICATION",
+            "MANAGE_CAMPUS_MODULES",
+            "COLLECT_FEE",
+            "VIEW_REPORTS",
+            "MANAGE_CUSTOMERS",
+            "MANAGE_ORDERS");
+
+    private static final List<String> SCHOOL_ACCOUNTANT_DEFAULTS = List.of(
+            "MANAGE_FEES",
+            "COLLECT_FEE",
+            "MANAGE_FEE_STRUCTURES",
+            "APPROVE_CONCESSION",
+            "MANAGE_PAYROLL",
+            "MANAGE_STAFF_HR",
+            "VIEW_REPORTS",
+            "APPROVE_WORKFLOWS",
+            "EXPORT_SENSITIVE_DATA",
+            "MANAGE_FINANCE",
+            "MANAGE_GST",
+            "PROCUREMENT_VIEW",
+            "PROCUREMENT_FINANCE",
+            "MANAGE_CUSTOMERS");
+
+    private static final List<String> SCHOOL_TEACHER_DEFAULTS = List.of(
+            "MANAGE_STUDENTS",
+            "MANAGE_ATTENDANCE",
+            "MARK_ATTENDANCE",
+            "MANAGE_EXAMS",
+            "ENTER_MARKS",
+            "MANAGE_ACADEMICS",
+            "MANAGE_COMMUNICATION",
+            "VIEW_REPORTS");
+
+    private static final List<String> SCHOOL_LIBRARIAN_DEFAULTS = List.of(
+            "MANAGE_CAMPUS_MODULES",
+            "MANAGE_STUDENTS",
+            "VIEW_REPORTS");
+
+    private static final List<String> SCHOOL_WARDEN_DEFAULTS = List.of(
+            "MANAGE_CAMPUS_MODULES",
+            "MANAGE_STUDENTS",
+            "MANAGE_ATTENDANCE",
+            "MARK_ATTENDANCE",
+            "VIEW_REPORTS");
+
+    private static final List<String> SCHOOL_TRANSPORT_DEFAULTS = List.of(
+            "MANAGE_CAMPUS_MODULES",
+            "MANAGE_STUDENTS",
+            "VIEW_REPORTS");
+
+    private static final List<String> SCHOOL_PORTAL_DEFAULTS = List.of(
+            "VIEW_REPORTS");
+
     private PermissionCatalog() {
+    }
+
+    private static List<String> concatLists(List<String> first, List<String> second) {
+        List<String> combined = new ArrayList<>(first.size() + second.size());
+        combined.addAll(first);
+        combined.addAll(second);
+        return List.copyOf(combined);
     }
 
     public static boolean isKnown(String permission) {
@@ -108,6 +229,27 @@ public final class PermissionCatalog {
         return ALL_SET.contains(permission.trim().toUpperCase(Locale.ROOT));
     }
 
+    public static boolean isSchoolPermission(String permission) {
+        if (permission == null || permission.isBlank()) {
+            return false;
+        }
+        return SCHOOL_PERMISSION_SET.contains(permission.trim().toUpperCase(Locale.ROOT));
+    }
+
+    public static boolean isSchoolRole(String role) {
+        if (role == null || role.isBlank()) {
+            return false;
+        }
+        return SCHOOL_ROLES.contains(role.trim().toUpperCase(Locale.ROOT));
+    }
+
+    public static boolean isSchoolBusinessType(String businessType) {
+        if (businessType == null || businessType.isBlank()) {
+            return false;
+        }
+        return SCHOOL_BUSINESS_TYPES.contains(businessType.trim().toUpperCase(Locale.ROOT));
+    }
+
     public static List<String> defaultsForRole(String role) {
         String normalizedRole = role == null ? "" : role.trim().toUpperCase(Locale.ROOT);
         return switch (normalizedRole) {
@@ -115,8 +257,28 @@ public final class PermissionCatalog {
             case "TRADE_PHARMACIST" -> TRADE_PHARMACIST_DEFAULTS;
             case "TRADE_ACCOUNTANT" -> TRADE_ACCOUNTANT_DEFAULTS;
             case "SHOP_EMPLOYEE", "FIELD_FORCE_PROMOTER", "FIELD_FORCE_SALESMAN" -> EMPLOYEE_DEFAULTS;
+            case "SCHOOL_ADMIN", "ADMIN", "PRINCIPAL", "VICE_PRINCIPAL" -> SCHOOL_ADMIN_DEFAULTS;
+            case "RECEPTIONIST", "RECEPTION" -> SCHOOL_RECEPTIONIST_DEFAULTS;
+            case "ACCOUNTANT" -> SCHOOL_ACCOUNTANT_DEFAULTS;
+            case "TEACHER", "CLASS_TEACHER" -> SCHOOL_TEACHER_DEFAULTS;
+            case "LIBRARIAN" -> SCHOOL_LIBRARIAN_DEFAULTS;
+            case "HOSTEL_WARDEN" -> SCHOOL_WARDEN_DEFAULTS;
+            case "TRANSPORT_MANAGER" -> SCHOOL_TRANSPORT_DEFAULTS;
+            case "PARENT", "GUARDIAN", "STUDENT" -> SCHOOL_PORTAL_DEFAULTS;
             default -> List.of();
         };
+    }
+
+    /**
+     * Business-type-aware defaults: non-School {@code SHOP_OWNER}/{@code SUPER_ADMIN} tenants receive
+     * {@link #SHOP_PERMISSIONS} only so Shop/Retail/Pharmacy/Clinic JWT claims remain 100% unchanged.
+     */
+    public static List<String> defaultsForRole(String role, String businessType) {
+        String normalizedRole = role == null ? "" : role.trim().toUpperCase(Locale.ROOT);
+        if ("SUPER_ADMIN".equals(normalizedRole) || "SHOP_OWNER".equals(normalizedRole)) {
+            return isSchoolBusinessType(businessType) ? ALL : SHOP_PERMISSIONS;
+        }
+        return defaultsForRole(role);
     }
 
     /**
