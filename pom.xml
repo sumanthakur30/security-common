@@ -17,6 +17,22 @@
     <name>security-common</name>
     <description>Shared JWT authentication and production secret validation for SugamFlow microservices</description>
 
+    <distributionManagement>
+        <repository>
+            <id>github</id>
+            <name>GitHub Packages security-common</name>
+            <url>https://maven.pkg.github.com/sumanthakur30/security-common</url>
+        </repository>
+    </distributionManagement>
+    <repositories>
+        <repository>
+            <id>github</id>
+            <url>https://maven.pkg.github.com/sumanthakur30/platform-common</url>
+            <snapshots>
+                <enabled>true</enabled>
+            </snapshots>
+        </repository>
+    </repositories>
     <properties>
         <java.version>17</java.version>
     </properties>
