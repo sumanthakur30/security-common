@@ -1,8 +1,10 @@
 package com.shopmanagement.security;
 
 import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -27,6 +29,37 @@ public final class PermissionCsv {
                 .map(s -> s.toUpperCase(Locale.ROOT))
                 .collect(Collectors.toList());
         return PermissionCatalog.normalize(raw);
+    }
+
+    /**
+     * Business-type-aware resolution:
+     * <ul>
+     *   <li>Non-School tenants: blank CSV resolves to {@link PermissionCatalog#defaultsForRole(String, String)}
+     *       (no School permissions added to Shop/Retail/Pharmacy/Clinic tokens).</li>
+     *   <li>School/College tenants: blank CSV resolves to School-aware role defaults; for {@code SHOP_OWNER}
+     *       or {@code SCHOOL_ADMIN}/{@code PRINCIPAL} with legacy Shop-only CSVs, additive School permissions
+     *       are merged cleanly without altering Shop permissions.</li>
+     * </ul>
+     */
+    public static List<String> resolve(String csv, String role, String businessType) {
+        if (csv == null || csv.isBlank()) {
+            return PermissionCatalog.defaultsForRole(role, businessType);
+        }
+        List<String> resolved = resolve(csv, role);
+        if (!PermissionCatalog.isSchoolBusinessType(businessType)) {
+            return resolved;
+        }
+        String normalizedRole = role == null ? "" : role.trim().toUpperCase(Locale.ROOT);
+        if ("SHOP_OWNER".equals(normalizedRole)
+                || "SCHOOL_ADMIN".equals(normalizedRole)
+                || "ADMIN".equals(normalizedRole)
+                || "PRINCIPAL".equals(normalizedRole)
+                || "VICE_PRINCIPAL".equals(normalizedRole)) {
+            Set<String> merged = new LinkedHashSet<>(resolved);
+            merged.addAll(PermissionCatalog.SCHOOL_PERMISSIONS);
+            return List.copyOf(merged);
+        }
+        return resolved;
     }
 
     /** Serialize a normalized list to CSV (null if empty). */
