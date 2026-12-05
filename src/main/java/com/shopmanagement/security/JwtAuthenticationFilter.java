@@ -127,7 +127,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return false;
         }
         String provided = request.getHeader(SecurityHeaderNames.INTERNAL_API_KEY);
-        return expected.equals(provided);
+        return ConstantTimeSecrets.equals(expected, provided);
     }
 
     private static String normalizedPath(HttpServletRequest request) {
