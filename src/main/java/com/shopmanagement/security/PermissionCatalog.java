@@ -48,6 +48,12 @@ public final class PermissionCatalog {
             "PROCUREMENT_RECEIVE",
             "PROCUREMENT_APPROVE",
             "PROCUREMENT_FINANCE",
+            /**
+             * Additive MFG desk grant (shop-management Phase 2 / staff-permissions.ts).
+             * Catalogued so normalize() accepts JWT claims; does not replace PROCUREMENT_VIEW on purchases.
+             * Not in employee/accountant defaults — owners get it via SHOP_PERMISSIONS / ALL.
+             */
+            "MANUFACTURING_OPERATE",
             "MANAGE_FINANCE",
             "MANAGE_GST",
             /**
