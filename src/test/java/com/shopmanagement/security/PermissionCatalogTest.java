@@ -141,4 +141,22 @@ class PermissionCatalogTest {
         assertTrue(!PermissionCatalog.defaultsForRole("SHOP_EMPLOYEE").contains("MANAGE_SHOPS"));
         assertTrue(!PermissionCatalog.defaultsForRole("SHOP_EMPLOYEE").contains("MANAGE_CLINIC_SETTINGS"));
     }
+
+    @Test
+    void manufacturingOperateIsCataloguedWithoutWeakeningProcurementView() {
+        assertTrue(PermissionCatalog.ALL.contains("MANUFACTURING_OPERATE"));
+        assertTrue(PermissionCatalog.SHOP_PERMISSIONS.contains("MANUFACTURING_OPERATE"));
+        assertTrue(PermissionCatalog.SHOP_PERMISSIONS.contains("PROCUREMENT_VIEW"));
+        assertTrue(PermissionCatalog.ALL.contains("PROCUREMENT_VIEW"));
+
+        List<String> perms = PermissionCatalog.normalize(
+                List.of("MANUFACTURING_OPERATE", "PROCUREMENT_VIEW"));
+        assertEquals(List.of("MANUFACTURING_OPERATE", "PROCUREMENT_VIEW"), perms);
+
+        assertTrue(PermissionCatalog.defaultsForRole("SHOP_OWNER", "RETAIL").contains("MANUFACTURING_OPERATE"));
+        assertTrue(PermissionCatalog.defaultsForRole("SHOP_OWNER", "RETAIL").contains("PROCUREMENT_VIEW"));
+        assertFalse(PermissionCatalog.defaultsForRole("SHOP_EMPLOYEE").contains("MANUFACTURING_OPERATE"));
+        assertFalse(PermissionCatalog.defaultsForRole("TRADE_ACCOUNTANT").contains("MANUFACTURING_OPERATE"));
+        assertTrue(PermissionCatalog.defaultsForRole("TRADE_ACCOUNTANT").contains("PROCUREMENT_VIEW"));
+    }
 }
