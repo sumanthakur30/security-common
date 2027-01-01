@@ -107,7 +107,20 @@ public final class PermissionCatalog {
             "MANAGE_PAYROLL",
             "EXPORT_SENSITIVE_DATA");
 
-    public static final List<String> ALL = concatLists(SHOP_PERMISSIONS, SCHOOL_PERMISSIONS);
+    /** Hotel Management permissions. Assigned only through HOTEL role templates. */
+    public static final List<String> HOTEL_PERMISSIONS = List.of(
+            "MANAGE_HOTEL_PROPERTY",
+            "MANAGE_HOTEL_INVENTORY",
+            "MANAGE_HOTEL_RATES",
+            "MANAGE_HOTEL_RESERVATIONS",
+            "MANAGE_HOTEL_FRONT_DESK",
+            "MANAGE_HOTEL_GUESTS",
+            "MANAGE_HOTEL_HOUSEKEEPING",
+            "MANAGE_HOTEL_BILLING",
+            "MANAGE_HOTEL_RESTAURANT",
+            "VIEW_HOTEL_REPORTS");
+
+    public static final List<String> ALL = concatLists(concatLists(SHOP_PERMISSIONS, SCHOOL_PERMISSIONS), HOTEL_PERMISSIONS);
 
     private static final Set<String> ALL_SET = Set.copyOf(ALL);
     private static final Set<String> SCHOOL_PERMISSION_SET = Set.copyOf(SCHOOL_PERMISSIONS);
@@ -256,6 +269,14 @@ public final class PermissionCatalog {
         return SCHOOL_BUSINESS_TYPES.contains(businessType.trim().toUpperCase(Locale.ROOT));
     }
 
+    public static boolean isHotelBusinessType(String businessType) {
+        if (businessType == null || businessType.isBlank()) {
+            return false;
+        }
+        String normalized = businessType.trim().toUpperCase(Locale.ROOT);
+        return "HOTEL".equals(normalized) || "HOTEL_MANAGEMENT".equals(normalized);
+    }
+
     public static List<String> defaultsForRole(String role) {
         String normalizedRole = role == null ? "" : role.trim().toUpperCase(Locale.ROOT);
         return switch (normalizedRole) {
@@ -282,7 +303,13 @@ public final class PermissionCatalog {
     public static List<String> defaultsForRole(String role, String businessType) {
         String normalizedRole = role == null ? "" : role.trim().toUpperCase(Locale.ROOT);
         if ("SUPER_ADMIN".equals(normalizedRole) || "SHOP_OWNER".equals(normalizedRole)) {
-            return isSchoolBusinessType(businessType) ? ALL : SHOP_PERMISSIONS;
+            if (isSchoolBusinessType(businessType)) {
+                return ALL;
+            }
+            if (isHotelBusinessType(businessType)) {
+                return concatLists(SHOP_PERMISSIONS, HOTEL_PERMISSIONS);
+            }
+            return SHOP_PERMISSIONS;
         }
         return defaultsForRole(role);
     }
